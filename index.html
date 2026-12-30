@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>คุยเป้าหมายครอบครัว</title>
-<meta name="claude:search" content="แบบสอบถามเป้าหมายการเงินของครอบครัวสำหรับใช้คุยกับลูกค้าประกันบน iPad กรอกข้อมูลครอบครัวและรายได้ของแต่ละคน เรียงเป้าหมาย ถามเจาะเรื่องลูกเรียน รายได้ที่หายไปถ้าขาดคนหารายได้ทีละคน ค่ารักษา เกษียณ แล้วหน้าจะคำนวณเงินที่ยังขาดและแสดงเป็นแท่งกราฟ พร้อมแผนทั้งหน้าที่คัดลอกหรือทำเป็นรูปได้ พื้นฟ้าและขาว เรียกอีกอย่างว่า needs analysis หรือ financial needs form">
+<meta name="claude:search" content="แบบสอบถามเป้าหมายการเงินของครอบครัวสำหรับใช้คุยกับลูกค้าประกันบน iPad กรอกข้อมูลครอบครัวและรายได้ของแต่ละคน เรียงเป้าหมาย ถามเจาะเรื่องลูกเรียน รายได้ที่หายไปถ้าขาดคนหารายได้ทีละคน ค่ารักษา เกษียณ แล้วหน้าจะคำนวณเงินที่ยังขาดและแสดงเป็นแท่งกราฟ พร้อมแผนทั้งหน้าที่คัดลอก บันทึกเป็น PDF หรือทำเป็นรูปได้ พื้นฟ้าและขาว เรียกอีกอย่างว่า needs analysis หรือ financial needs form">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap">
 <style>
@@ -112,7 +112,7 @@ const V=[
  ${p+a?`<p><b>งบ:</b> จ่ายอยู่ปีละ ${baht(p)} บาท เพิ่มได้อีก ${baht(a)} บาท${i?` รวมเป็น ${((p+a)/i*100).toFixed(1)}% ของรายได้บ้าน`:''}</p>`:''}
  ${card('ข้อสมมติ',G([F('infl','ค่าเรียนและค่าครองชีพแพงขึ้นปีละ','%')])+'<p class="sub">เป็นการประเมินเบื้องต้น ใช้อัตรานี้กับค่าเรียนและเงินเกษียณ ยังไม่รวมผลตอบแทนจากการออม ไม่ใช่ใบเสนอขายหรือการรับประกันผลใดๆ</p>')}
  ${card('ขั้นต่อไป',C('next.a','ลูกค้าส่งรูปกรมธรรม์ที่มีอยู่ทั้งหมด')+C('next.b','ทำใบสรุปกรมธรรม์ทั้งบ้าน')+C('next.c','เตรียมทางเลือกตามเรื่องแรกและงบ')+G([F('next.when','นัดครั้งหน้า วันและเวลา')]))}`},
-()=>`<div class="head"><h2>แผนของครอบครัว</h2><div class="acts"><button class="go" id="copy">คัดลอกทั้งแผน</button><button id="pic">ทำเป็นรูป</button></div></div>
+()=>`<div class="head"><h2>แผนของครอบครัว</h2><div class="acts"><button class="go" id="copy">คัดลอกทั้งแผน</button><button id="pdf">บันทึกเป็น PDF</button><button id="pic">ทำเป็นรูป</button></div></div>
  <div id="shot" hidden><p class="ask">แตะค้างที่รูปเพื่อบันทึก หรือส่งต่อให้ลูกค้า</p><img id="img" alt="แผนของครอบครัวทั้งหน้า"></div>
  <article class="plan"><header><h3>${esc(S.name||'ลูกค้า')}</h3><p class="sub">${esc(when())}</p></header>${plan().map(p=>`<section class="${p.bars?'all':''}"><h3>${esc(p.h)}</h3>${p.bars?`<div class="big">${rows()}</div>`:p.rows.length?`<dl>${p.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:'<p class="sub">ยังไม่ได้คุย</p>'}</section>`).join('')}<p class="sub all">${NOTE()}</p></article>`];
 const NOTE=()=>`ตัวเลขเป็นการประเมินเบื้องต้น คิดค่าเรียนและค่าครองชีพแพงขึ้นปีละ ${esc(S.infl||0)}% ยังไม่รวมผลตอบแทนจากการออม ไม่ใช่ใบเสนอขาย และไม่ควรนำยอดที่ขาดมาบวกกัน`;
@@ -135,20 +135,40 @@ function plan(){
  return P}
 const T0=()=>'แผนของครอบครัว '+(S.name||''),asText=()=>[T0(),when(),...plan().flatMap(p=>['',p.h,...(p.rows.length?p.rows.map(([a,b])=>`- ${a}: ${b}`):['- ยังไม่ได้คุย'])]),'',NOTE()].join('\n');
 const asHtml=()=>`<h1>${esc(T0())}</h1><p>${esc(when())}</p>`+plan().map(p=>`<h2>${esc(p.h)}</h2>`+(p.rows.length?`<table border="1" cellpadding="6" style="border-collapse:collapse">${p.rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`:'<p>ยังไม่ได้คุย</p>')).join('')+`<p>${NOTE()}</p>`;
-async function picture(){
+async function painter(){
  try{await Promise.all(['400 26px Anuphan','600 26px Anuphan'].map(f=>document.fonts.load(f,'กA1')))}catch{}
- const Wd=1080,M=56,c=document.createElement('canvas'),g=c.getContext('2d'),fam='Anuphan,Sarabun,"Noto Sans Thai",sans-serif',seg=window.Intl?.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
- const cut=(t,w)=>{const out=[];let l='';for(const p of seg?[...seg.segment(t)].map(z=>z.segment):t.split(/(?<= )/)){if(l&&g.measureText(l+p).width>w){out.push(l.trim());l=p}else l+=p}out.push(l.trim());return out};
- const run=on=>{let y=0;const f=(w,z,col)=>{g.font=`${w} ${z}px ${fam}`;g.fillStyle=col},txt=(t,x,w,lh)=>{const L=cut(String(t),w);L.forEach((l,i)=>on&&g.fillText(l,x,y+lh*(i+.72)));return L.length*lh};
-  if(on){g.fillStyle='#fff';g.fillRect(0,0,Wd,c.height);g.fillStyle='#4fb3e8';g.fillRect(0,0,Wd,170)}
+ const Wd=1080,M=56,fam='Anuphan,Sarabun,"Noto Sans Thai",sans-serif',seg=window.Intl?.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+ const run=(g,on,full)=>{let y=0;const br=[],hd=[];const cut=(t,w)=>{const out=[];let l='';for(const p of seg?[...seg.segment(t)].map(z=>z.segment):t.split(/(?<= )/)){if(l&&g.measureText(l+p).width>w){out.push(l.trim());l=p}else l+=p}out.push(l.trim());return out};const f=(w,z,col)=>{g.font=`${w} ${z}px ${fam}`;g.fillStyle=col},txt=(t,x,w,lh)=>{const L=cut(String(t),w);L.forEach((l,i)=>on&&g.fillText(l,x,y+lh*(i+.72)));return L.length*lh};
+  if(on){g.fillStyle='#fff';g.fillRect(0,0,Wd,full);g.fillStyle='#4fb3e8';g.fillRect(0,0,Wd,170)}
   y=34;f(600,44,'#10223a');y+=txt(T0(),M,Wd-2*M,58);f(400,26,'#10223a');txt(when(),M,Wd-2*M,38);y=Math.max(y+60,206);
-  const C=calc();for(const p of plan()){f(600,32,'#10223a');y+=txt(p.h,M,Wd-2*M,50)+6;
-   if(p.bars&&C.length)for(const k of C){f(600,27,'#10223a');const v=k.gap?'ยังขาด '+baht(k.gap)+' บาท':'พอแล้ว',vw=g.measureText(v).width;if(on)g.fillText(v,Wd-M-vw,y+29);y+=txt(k.t,M,Wd-2*M-vw-24,40);if(on){g.fillStyle='#ff7a1a';g.fillRect(M,y+4,Wd-2*M,26);g.fillStyle='#1673ad';g.fillRect(M,y+4,(Wd-2*M)*Math.min(1,k.have/k.need),26)}y+=36;f(400,23,'#4a5f76');y+=txt(`มีแล้ว ${baht(k.have)} จากที่ต้องมี ${baht(k.need)} บาท`,M,Wd-2*M,34)+16}
+  const C=calc();for(const p of plan()){br.push(y);hd.push(y);f(600,32,'#10223a');y+=txt(p.h,M,Wd-2*M,50)+6;
+   if(p.bars&&C.length)for(const k of C){f(600,27,'#10223a');const v=k.gap?'ยังขาด '+baht(k.gap)+' บาท':'พอแล้ว',vw=g.measureText(v).width;if(on)g.fillText(v,Wd-M-vw,y+29);y+=txt(k.t,M,Wd-2*M-vw-24,40);if(on){g.fillStyle='#ff7a1a';g.fillRect(M,y+4,Wd-2*M,26);g.fillStyle='#1673ad';g.fillRect(M,y+4,(Wd-2*M)*Math.min(1,k.have/k.need),26)}y+=36;f(400,23,'#4a5f76');y+=txt(`มีแล้ว ${baht(k.have)} จากที่ต้องมี ${baht(k.need)} บาท`,M,Wd-2*M,34)+16;br.push(y)}
    else if(!p.rows.length){f(400,25,'#4a5f76');y+=txt('ยังไม่ได้คุย',M,Wd-2*M,38)}
-   else for(const[a,b]of p.rows){const y0=y;f(400,25,'#4a5f76');const h1=txt(a,M,400,38);y=y0;f(600,25,'#10223a');const h2=txt(b,M+430,Wd-2*M-430,38);y=y0+Math.max(h1,h2)+7;if(on){g.fillStyle='#d5e3ee';g.fillRect(M,y-2,Wd-2*M,1)}y+=5}
-   y+=30}
-  f(400,22,'#4a5f76');y+=txt(NOTE().replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)),M,Wd-2*M,34);return y+44};
- c.width=Wd;c.height=100;const h=Math.ceil(run(false));c.height=h;run(true);return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no(),'image/png'))}
+   else for(const[a,b]of p.rows){const y0=y;f(400,25,'#4a5f76');const h1=txt(a,M,400,38);y=y0;f(600,25,'#10223a');const h2=txt(b,M+430,Wd-2*M-430,38);y=y0+Math.max(h1,h2)+7;if(on){g.fillStyle='#d5e3ee';g.fillRect(M,y-2,Wd-2*M,1)}y+=5;br.push(y)}
+   y+=30}br.push(y);
+  f(400,22,'#4a5f76');y+=txt(NOTE().replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)),M,Wd-2*M,34);return{h:Math.ceil(y+44),br,hd}};
+ const board=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ return{Wd,run,board,fam,...run(board(1,1).getContext('2d'),false,0)}}
+async function picture(){const p=await painter(),c=p.board(p.Wd,p.h);p.run(c.getContext('2d'),true,p.h);return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no(),'image/png'))}
+async function pdf(){
+ // วาดทีละหน้า A4 แล้วตัดหน้าเฉพาะตรงรอยต่อระหว่างบรรทัด
+ const p=await painter(),PH=1527,K=2,cuts=[];let at=0;
+ while(at<p.h){const room=PH-60-(at?48:0);let to=p.h;if(p.h-at>room)to=p.hd.filter(y=>y>at+room*.68&&y<=at+room).pop()||p.br.filter(y=>y>at+200&&y<=at+room).pop()||at+room;cuts.push([at,to]);at=to}
+ const enc=new TextEncoder(),out=[],pos=[];let len=0;const put=x=>{const u=typeof x==='string'?enc.encode(x):x;out.push(u);len+=u.length},obj=(n,x)=>{pos[n]=len;put(n+' 0 obj\n'+x)};
+ put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,`<</Type/Pages/Count ${cuts.length}/Kids[${cuts.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>\nendobj\n`);
+ cuts.forEach(([a,b],i)=>{const c=p.board(p.Wd*K,PH*K),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(K,K);g.save();g.beginPath();const top=a?48:0;g.rect(0,top,p.Wd,b-a);g.clip();g.translate(0,top-a);p.run(g,true,p.h);g.restore();
+  g.font=`400 20px ${p.fam}`;g.fillStyle='#4a5f76';const n=`หน้า ${i+1} จาก ${cuts.length}`;g.fillText(n,p.Wd-56-g.measureText(n).width,PH-24);
+  const j=Uint8Array.from(atob(c.toDataURL('image/jpeg',.9).split(',')[1]),x=>x.charCodeAt(0)),o=3+i*3,t='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  obj(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${o+2} 0 R>>>>/Contents ${o+1} 0 R>>\nendobj\n`);obj(o+1,`<</Length ${t.length}>>\nstream\n${t}\nendstream\nendobj\n`);
+  obj(o+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);put(j);put('\nendstream\nendobj\n');c.width=c.height=0});
+ const x=len,N=3+cuts.length*3;put(`xref\n0 ${N}\n0000000000 65535 f \n`+pos.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(out,{type:'application/pdf'})}
+async function savePdf(){
+ const z=await pdf(),name=(T0().trim()+'.pdf').replace(/[\\/:*?"<>|]/g,' ');
+ if(window.claude?.use){const d=await window.claude.use('downloads');if(!d){toast('บันทึก PDF ในหน้านี้ไม่ได้ ใช้ปุ่ม "ทำเป็นรูป" แทนได้');return}try{await d.save({filename:name,data:z});toast('บันทึก PDF แล้ว')}catch{toast('ยังไม่ได้บันทึก PDF')}return}
+ const file=new File([z],name,{type:'application/pdf'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e?.name==='AbortError')return}}
+ const a=document.createElement('a'),h=URL.createObjectURL(z);a.href=h;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(h),60000);toast('บันทึก PDF แล้ว ดูในโฟลเดอร์ดาวน์โหลด')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot(()=>S)}
 function live(){const T=$('total'),t=total(),x=spend(),p=pay(),miss=S.loans.filter(l=>num(l.v)&&!num(l.y)).map(l=>l.n||'รายการเพิ่ม');
  if(T)T.innerHTML=t+x+p?`รายได้รวม <b>${baht(t)}</b> − ค่าใช้จ่าย <b>${baht(x)}</b> − ค่าผ่อน <b>${baht(p)}</b> = ${t>=x+p?'เหลือ':'ขาด'}เดือนละ <b>${baht(Math.abs(t-x-p))}</b> บาท${debt()?`<br>ค่าผ่อนที่เหลือจนหมดทุกรายการ <b>${baht(debt())}</b> บาท`:''}${miss.length?`<br>ยังไม่ได้ใส่จำนวนปีของ ${esc(miss.join(', '))} ยอดผ่อนที่เหลือจึงยังไม่ครบ`:''}`:'ใส่รายได้และค่าใช้จ่ายด้านบน แล้วยอดรวมต่อเดือนจะขึ้นตรงนี้';
@@ -168,6 +188,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.id==='new'){old=JSON.stringify(S);S=blank();draw();scrollTo(0,0);toast('ล้างข้อมูลเดิมแล้ว',1)}
  else if(b.id==='undo'&&old){S=JSON.parse(old);old=null;$('toast').hidden=true;draw()}
  else if(b.id==='copy'){const t=asText();try{if(!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([asHtml()],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);toast('คัดลอกทั้งแผนแล้ว ไปกดวางได้เลย')}catch{try{await navigator.clipboard.writeText(t);toast('คัดลอกทั้งแผนแล้ว ไปกดวางได้เลย')}catch{toast('คัดลอกไม่ได้ในหน้านี้ ใช้ปุ่ม "ทำเป็นรูป" แทนได้')}}}
+ else if(b.id==='pdf'){b.disabled=true;toast('กำลังทำ PDF');try{await savePdf()}catch{toast('ทำ PDF ไม่สำเร็จ ใช้ปุ่ม "ทำเป็นรูป" แทนได้')}b.disabled=false}
  else if(b.id==='pic'){b.disabled=true;try{const z=await picture();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(z);if($('img')){$('img').src=url;$('shot').hidden=false;$('shot').scrollIntoView({block:'start'})}}catch{toast('ทำรูปไม่สำเร็จ ใช้ปุ่มคัดลอกแทนได้')}b.disabled=false}});
 function upgrade(s){
  // หน้ารุ่นก่อนเก็บรายได้แยกจากรายชื่อคนในบ้าน ย้ายมารวมกัน
